@@ -6,9 +6,10 @@
     price:"215000", propertyType:"used", ltv:95, interest:"2,5", years:"30",
     income:"2836,18", otherDebt:"0", itp:"5,4", vat:"10", ajd:"1,5",
     notary:"1000", registry:"500", agency:"1000", valuation:"400", otherCosts:"0",
-    commissionEnabled:true, commission:"3", commissionVat:"21", savings:"25000"
+    commissionEnabled:true, commission:"3", commissionVat:"21", savings:"25000",
+    familyLoanEnabled:false, familyLoanAmount:"10000", familyLoanYears:"5", familyLoanInterest:"0"
   };
-  const ids = ["price","interest","years","income","otherDebt","itp","vat","ajd","notary","registry","agency","valuation","otherCosts","commission","commissionVat","savings"];
+  const ids = ["price","interest","years","income","otherDebt","itp","vat","ajd","notary","registry","agency","valuation","otherCosts","commission","commissionVat","savings","familyLoanAmount","familyLoanYears","familyLoanInterest"];
   const $ = id => document.getElementById(id);
   const number = value => {
     if (value === null || value === undefined || String(value).trim() === "") return 0;
@@ -27,6 +28,7 @@
     s.propertyType = document.querySelector('input[name="propertyType"]:checked')?.value || "used";
     s.ltv = state.ltv;
     s.commissionEnabled = $("commissionEnabled").checked;
+    s.familyLoanEnabled = $("familyLoanEnabled").checked;
     return s;
   };
   let state = {...defaults};
@@ -38,8 +40,9 @@
     ids.forEach(id => setInput(id,state[id]));
     document.querySelectorAll('input[name="propertyType"]').forEach(el => el.checked = el.value === state.propertyType);
     $("commissionEnabled").checked = Boolean(state.commissionEnabled);
+    $("familyLoanEnabled").checked = Boolean(state.familyLoanEnabled);
     state.ltv = [80,85,90,95,100].includes(Number(state.ltv)) ? Number(state.ltv) : 95;
-    updateTaxVisibility(); updateLtvButtons(); updateCommissionVisibility(); calculate();
+    updateTaxVisibility(); updateLtvButtons(); updateCommissionVisibility(); updateFamilyLoanVisibility(); calculate();
   }
   function updateLtvButtons() {
     document.querySelectorAll("[data-ltv]").forEach(b => {
@@ -56,6 +59,11 @@
     const enabled = $("commissionEnabled").checked;
     $("commissionFields").style.opacity = enabled ? "1" : ".45";
   }
+  function updateFamilyLoanVisibility() {
+    const enabled = $("familyLoanEnabled").checked;
+    $("familyLoanFields").hidden = !enabled;
+    $("familyLoanResult").hidden = !enabled;
+  }
   function calculate() {
     const price = safe("price");
     const ltv = state.ltv/100;
@@ -70,7 +78,16 @@
     const commission = $("commissionEnabled").checked ? price*safe("commission",0,100)/100*(1+safe("commissionVat",0,100)/100) : 0;
     const total = down+tax+ajd+notary+registry+agency+valuation+otherCosts+commission;
     const savings=safe("savings");
-    const remaining=savings-total;
+    const familyEnabled=$("familyLoanEnabled").checked;
+    const familyAmount=familyEnabled?safe("familyLoanAmount"):0;
+    const familyYears=familyEnabled?safe("familyLoanYears",0,100):0;
+    const familyMonths=Math.round(familyYears*12);
+    const familyRate=familyEnabled?safe("familyLoanInterest",0,100)/100/12:0;
+    const familyMonthly=familyMonths>0&&familyAmount>0?(familyRate===0?familyAmount/familyMonths:familyAmount*familyRate/(1-Math.pow(1+familyRate,-familyMonths))):0;
+    const familyTotalPaid=familyMonthly*familyMonths;
+    const familyTotalInterest=Math.max(0,familyTotalPaid-familyAmount);
+    const availableFunds=savings+familyAmount;
+    const remaining=availableFunds-total;
     const rate=safe("interest",0,100)/100/12;
     const months=Math.round(safe("years",0,100)*12);
     const monthly = months>0 ? (rate===0 ? loan/months : loan*rate/(1-Math.pow(1+rate,-months))) : 0;
@@ -78,16 +95,17 @@
     const totalInterest = Math.max(0,totalPaid-loan);
     const income=safe("income");
     const otherDebt=safe("otherDebt");
-    const debtPayment=monthly+otherDebt;
+    const housingMonthly=monthly+familyMonthly;
+    const debtPayment=housingMonthly+otherDebt;
     const debtRatio=income>0 ? debtPayment/income*100 : null;
-    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,remaining,monthly,totalPaid,totalInterest,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,propertyType:isNew?"Obra nueva":"Segunda mano"};
+    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,familyEnabled,familyAmount,familyMonthly,familyTotalInterest,familyYears,availableFunds,remaining,monthly,totalPaid,totalInterest,housingMonthly,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,propertyType:isNew?"Obra nueva":"Segunda mano"};
     $("totalNeeded").textContent=money(total); $("totalNeededSide").textContent=money(total);
     $("loanResult").textContent=money(loan); $("loanPercentNote").textContent=state.ltv+"% del precio de compraventa";
     $("monthlyPayment").textContent=money(monthly);
     $("totalInterest").textContent=money(totalInterest);
     $("basicCosts").textContent=money(notary+registry+agency);
     $("incomeReadout").textContent=money(income);
-    $("balanceLabel").textContent=remaining>=0?"Ahorros restantes":"Dinero que falta";
+    $("balanceLabel").textContent=remaining>=0?(familyEnabled?"Ahorros + préstamo restantes":"Ahorros restantes"):"Dinero que falta";
     $("balanceValue").textContent=money(Math.abs(remaining));
     $("balanceIcon").textContent=remaining>=0?"✓":"!";
     $("balanceBox").classList.toggle("negative",remaining<0);
@@ -102,6 +120,13 @@
     $("rTotalPaid").textContent=money(totalPaid);
     $("rCapital").textContent=money(loan);
     $("rTotalInterest").textContent=money(totalInterest);
+    $("rFamilyAmount").textContent=money(familyAmount);
+    $("rFamilyTerm").textContent=familyYears+" años";
+    $("rFamilyInterest").textContent=money(familyTotalInterest);
+    $("rFamilyMonthly").textContent=money(familyMonthly);
+    $("rDebtMortgage").textContent=money(monthly);
+    $("rDebtFamily").textContent=money(familyMonthly);
+    $("rDebtOther").textContent=money(otherDebt);
     $("monthlyDebt").textContent=money(debtPayment);
     $("debtPercent").textContent=debtRatio===null?"—":pct(debtRatio);
     const meter=Math.min(100,Math.max(0,debtRatio||0));
@@ -148,6 +173,7 @@
   document.querySelectorAll('input[name="propertyType"]').forEach(r=>r.addEventListener("change",()=>{state.propertyType=r.value;updateTaxVisibility();calculate();}));
   ids.forEach(id=>$(id).addEventListener("input",calculate));
   $("commissionEnabled").addEventListener("change",()=>{updateCommissionVisibility();calculate();});
+  $("familyLoanEnabled").addEventListener("change",()=>{updateFamilyLoanVisibility();calculate();});
   $("resetBtn").addEventListener("click",()=>{
     if(!confirm("¿Quieres restablecer todos los datos a los valores iniciales? Se conservarán los escenarios guardados."))return;
     try{localStorage.removeItem(STORAGE_KEY);}catch{}
