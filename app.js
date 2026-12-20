@@ -55,7 +55,6 @@
   function updateCommissionVisibility() {
     const enabled = $("commissionEnabled").checked;
     $("commissionFields").style.opacity = enabled ? "1" : ".45";
-    $("commissionFields").style.pointerEvents = enabled ? "auto" : "none";
   }
   function calculate() {
     const price = safe("price");
