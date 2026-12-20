@@ -40,6 +40,11 @@
         <strong id="monthlyPayment" class="summary-number">—</strong>
         <span class="summary-note">Sistema francés · capital e intereses</span>
       </article>
+      <article class="summary-card">
+        <span class="summary-label">INTERESES TOTALES</span>
+        <strong id="totalInterest" class="summary-number">—</strong>
+        <span class="summary-note">Coste estimado durante toda la hipoteca</span>
+      </article>
     </section>
 
     <div class="main-layout">
@@ -61,7 +66,7 @@
             </div>
           </div>
           <div class="field-grid three">
-            <label class="field"><span>Interés anual</span><div class="input-wrap"><input id="interest" inputmode="decimal" value="2,5"><span>%</span></div></label>
+            <label class="field"><span>Tipo de interés nominal anual (TIN)</span><div class="input-wrap"><input id="interest" inputmode="decimal" value="2,5"><span>%</span></div></label>
             <label class="field"><span>Plazo</span><div class="input-wrap"><input id="years" inputmode="numeric" value="30"><span>años</span></div></label>
             <label class="field"><span>Cuotas adicionales</span><div class="input-wrap"><input id="otherDebt" inputmode="decimal" value="0"><span>€/mes</span></div></label>
           </div>
@@ -139,7 +144,11 @@
             <div class="result-line"><span>Capital hipotecario</span><b id="rLoan">—</b></div>
             <div class="result-line"><span>Tipo de interés</span><b id="rInterest">—</b></div>
             <div class="result-line"><span>Plazo</span><b id="rYears">—</b></div>
+            <div class="result-line"><span>Total devuelto al banco</span><b id="rTotalPaid">—</b></div>
+            <div class="result-line"><span>Capital amortizado</span><b id="rCapital">—</b></div>
+            <div class="result-line interest-line"><span>Intereses totales estimados</span><b id="rTotalInterest">—</b></div>
             <div class="result-line payment-line"><span>Cuota mensual estimada</span><b id="rMonthly">—</b></div>
+            <p class="tax-note">Estimación con sistema francés, cuotas mensuales y tipo constante durante todo el plazo. No incluye seguros, comisiones bancarias ni otros productos vinculados.</p>
           </div>
           <div class="result-section">
             <div class="debt-heading"><h3>Endeudamiento mensual</h3><strong id="debtPercent">—</strong></div>
