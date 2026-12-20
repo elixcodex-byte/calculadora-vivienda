@@ -128,7 +128,11 @@
     $("rDebtMortgage").textContent=money(monthly);
     $("rDebtFamily").textContent=money(familyMonthly);
     $("rDebtOther").textContent=money(otherDebt);
-    $("monthlyDebt").textContent=money(monthlyCashOutflow);
+    $("monthlyDebt").textContent=money(debtPayment);
+    $("privateMonthlySection").hidden=!familyEnabled;
+    $("rPrivateMortgage").textContent=money(monthly);
+    $("rPrivateFamily").textContent=money(familyMonthly);
+    $("privateMonthlyTotal").textContent=money(monthly+familyMonthly);
     $("debtPercent").textContent=debtRatio===null?"—":pct(debtRatio);
     const meter=Math.min(100,Math.max(0,debtRatio||0));
     $("debtMeter").style.width=meter+"%";
