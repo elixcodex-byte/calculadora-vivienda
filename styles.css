@@ -9,3 +9,38 @@
 .interest-line span,.interest-line b{color:#94621b;font-weight:800}
 @media(max-width:900px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.summary-grid{grid-template-columns:1fr 1fr}.summary-primary{grid-column:1/-1}}
+
+
+/* Clearer hierarchy for headings inside the results panel */
+.result-section>h3,
+.debt-heading h3{
+  font-size:15px;
+  line-height:1.35;
+  font-weight:800;
+  letter-spacing:-.2px;
+  color:var(--ink);
+  padding:0 0 0 11px;
+  border-left:3px solid var(--blue);
+  margin:0 0 15px;
+}
+.debt-heading{
+  align-items:center;
+  gap:12px;
+  margin-bottom:15px;
+}
+.debt-heading h3{margin:0}
+.debt-heading strong{
+  font-size:18px;
+  font-weight:850;
+  color:var(--blue);
+}
+.result-section{
+  padding-top:21px;
+}
+.result-section .debt-caption{
+  font-size:11px;
+}
+@media(max-width:720px){
+  .result-section>h3,
+  .debt-heading h3{font-size:15px}
+}
