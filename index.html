@@ -120,6 +120,19 @@
             <div class="field"><span>Ingresos mensuales</span><div class="readout" id="incomeReadout">2.836,18 €</div></div>
           </div>
         </section>
+
+        <section class="panel">
+          <div class="section-heading"><span class="step">07</span><div><h2>Préstamo de un familiar</h2><p>Opcional: suma el dinero recibido a tus ahorros y calcula cuánto devolverías cada mes.</p></div></div>
+          <label class="switch-row"><span><b>Incluir ayuda familiar</b><small>Actívalo solo en los escenarios en los que necesites este préstamo.</small></span><input id="familyLoanEnabled" type="checkbox"><span class="switch"></span></label>
+          <div id="familyLoanFields" hidden>
+            <div class="field-grid">
+              <label class="field"><span>Importe recibido</span><div class="input-wrap"><input id="familyLoanAmount" inputmode="decimal" value="10000"><span>€</span></div></label>
+              <label class="field"><span>Plazo de devolución</span><div class="input-wrap"><input id="familyLoanYears" inputmode="decimal" value="5"><span>años</span></div></label>
+              <label class="field field-wide"><span>Interés anual acordado</span><div class="input-wrap"><input id="familyLoanInterest" inputmode="decimal" value="0"><span>%</span></div></label>
+            </div>
+            <p class="tax-note">El importe recibido se añade a tus ahorros disponibles para cubrir la entrada y los gastos. La devolución se calcula con cuotas mensuales constantes; puedes poner un 0% si no hay intereses.</p>
+          </div>
+        </section>
       </div>
 
       <aside class="results-column">
@@ -152,11 +165,21 @@
             <div class="result-line payment-line"><span>Cuota mensual estimada</span><b id="rMonthly">—</b></div>
             <p class="tax-note">Estimación con sistema francés, cuotas mensuales y tipo constante durante todo el plazo. No incluye seguros, comisiones bancarias ni otros productos vinculados.</p>
           </div>
+          <div class="result-section" id="familyLoanResult" hidden>
+            <h3>Préstamo familiar</h3>
+            <div class="result-line"><span>Dinero familiar añadido a ahorros</span><b id="rFamilyAmount">—</b></div>
+            <div class="result-line"><span>Plazo de devolución</span><b id="rFamilyTerm">—</b></div>
+            <div class="result-line"><span>Intereses al familiar</span><b id="rFamilyInterest">—</b></div>
+            <div class="result-line payment-line"><span>Devolución mensual al familiar</span><b id="rFamilyMonthly">—</b></div>
+          </div>
           <div class="result-section">
             <div class="debt-heading"><h3>Endeudamiento mensual</h3><strong id="debtPercent">—</strong></div>
             <div class="meter"><span id="debtMeter"></span></div>
-            <p class="debt-caption" id="debtCaption">Cuota hipotecaria + otras cuotas / ingresos netos.</p>
-            <div class="result-line"><span>Hipoteca + otras cuotas</span><b id="monthlyDebt">—</b></div>
+            <p class="debt-caption" id="debtCaption">Hipoteca + devolución familiar + otras cuotas / ingresos netos.</p>
+            <div class="result-line"><span>Cuota hipotecaria</span><b id="rDebtMortgage">—</b></div>
+            <div class="result-line"><span>Devolución familiar</span><b id="rDebtFamily">—</b></div>
+            <div class="result-line"><span>Otras cuotas</span><b id="rDebtOther">—</b></div>
+            <div class="result-line result-total"><span>Gasto mensual total de vivienda y deudas</span><b id="monthlyDebt">—</b></div>
           </div>
           <p class="disclaimer">Estimación orientativa, no oferta bancaria ni cálculo fiscal vinculante. No incluye posibles productos vinculados, seguros, reformas u otros costes no introducidos. La concesión y el porcentaje de financiación dependen de la tasación, solvencia y criterios de la entidad.</p>
         </section>
