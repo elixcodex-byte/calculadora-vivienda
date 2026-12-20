@@ -126,7 +126,6 @@
     $("rFamilyInterest").textContent=money(familyTotalInterest);
     $("rFamilyMonthly").textContent=money(familyMonthly);
     $("rDebtMortgage").textContent=money(monthly);
-    $("rDebtFamily").textContent=money(familyMonthly);
     $("rDebtOther").textContent=money(otherDebt);
     $("monthlyDebt").textContent=money(debtPayment);
     $("privateMonthlySection").hidden=!familyEnabled;
