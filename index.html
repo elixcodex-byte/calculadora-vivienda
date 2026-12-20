@@ -177,9 +177,15 @@
             <div class="meter"><span id="debtMeter"></span></div>
             <p class="debt-caption" id="debtCaption">Ratio bancario: cuota hipotecaria + otras cuotas financieras / ingresos netos. La devolución privada familiar queda excluida.</p>
             <div class="result-line"><span>Cuota hipotecaria</span><b id="rDebtMortgage">—</b></div>
-            <div class="result-line"><span>Devolución privada familiar (fuera del ratio)</span><b id="rDebtFamily">—</b></div>
-            <div class="result-line"><span>Otras cuotas</span><b id="rDebtOther">—</b></div>
-            <div class="result-line result-total"><span>Salidas mensuales totales (incluida devolución privada)</span><b id="monthlyDebt">—</b></div>
+            <div class="result-line"><span>Otras cuotas financieras</span><b id="rDebtOther">—</b></div>
+            <div class="result-line result-total"><span>Total mensual computable para el ratio</span><b id="monthlyDebt">—</b></div>
+          </div>
+          <div class="result-section" id="privateMonthlySection" hidden>
+            <h3>Presupuesto mensual personal (fuera del ratio)</h3>
+            <p class="debt-caption">Esta devolución privada no se incluye en el ratio de endeudamiento bancario. Se muestra aparte para que puedas valorar tu dinero disponible cada mes.</p>
+            <div class="result-line"><span>Cuota hipotecaria</span><b id="rPrivateMortgage">—</b></div>
+            <div class="result-line"><span>Devolución privada de la aportación familiar</span><b id="rPrivateFamily">—</b></div>
+            <div class="result-line result-total"><span>Hipoteca + devolución privada</span><b id="privateMonthlyTotal">—</b></div>
           </div>
           <p class="disclaimer">Estimación orientativa, no oferta bancaria ni cálculo fiscal vinculante. No incluye posibles productos vinculados, seguros, reformas u otros costes no introducidos. La concesión y el porcentaje de financiación dependen de la tasación, solvencia y criterios de la entidad.</p>
         </section>
