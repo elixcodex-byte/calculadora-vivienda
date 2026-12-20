@@ -96,9 +96,10 @@
     const income=safe("income");
     const otherDebt=safe("otherDebt");
     const housingMonthly=monthly+familyMonthly;
-    const debtPayment=housingMonthly+otherDebt;
+    const debtPayment=monthly+otherDebt;
+    const monthlyCashOutflow=monthly+familyMonthly+otherDebt;
     const debtRatio=income>0 ? debtPayment/income*100 : null;
-    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,familyEnabled,familyAmount,familyMonthly,familyTotalInterest,familyYears,availableFunds,remaining,monthly,totalPaid,totalInterest,housingMonthly,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,propertyType:isNew?"Obra nueva":"Segunda mano"};
+    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,familyEnabled,familyAmount,familyMonthly,familyTotalInterest,familyYears,availableFunds,remaining,monthly,totalPaid,totalInterest,housingMonthly,monthlyCashOutflow,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,propertyType:isNew?"Obra nueva":"Segunda mano"};
     $("totalNeeded").textContent=money(total); $("totalNeededSide").textContent=money(total);
     $("loanResult").textContent=money(loan); $("loanPercentNote").textContent=state.ltv+"% del precio de compraventa";
     $("monthlyPayment").textContent=money(monthly);
@@ -127,12 +128,12 @@
     $("rDebtMortgage").textContent=money(monthly);
     $("rDebtFamily").textContent=money(familyMonthly);
     $("rDebtOther").textContent=money(otherDebt);
-    $("monthlyDebt").textContent=money(debtPayment);
+    $("monthlyDebt").textContent=money(monthlyCashOutflow);
     $("debtPercent").textContent=debtRatio===null?"—":pct(debtRatio);
     const meter=Math.min(100,Math.max(0,debtRatio||0));
     $("debtMeter").style.width=meter+"%";
     $("debtMeter").style.background=debtRatio===null?"#cbd2dc":debtRatio<=30?"#25936d":debtRatio<=35?"#d39b37":"#c45b5b";
-    $("debtCaption").textContent=income<=0?"Introduce ingresos mensuales para calcular el endeudamiento.":debtRatio<=30?"Nivel orientativo cómodo (hasta el 30%).":debtRatio<=35?"Esfuerzo moderado-alto; revisa el presupuesto.":"Esfuerzo elevado; puede dificultar el acceso a financiación.";
+    $("debtCaption").textContent=income<=0?"Introduce ingresos mensuales para calcular el ratio bancario.":debtRatio<=30?"Ratio bancario orientativo cómodo (hasta el 30%).":debtRatio<=35?"Ratio bancario moderado-alto; revisa el presupuesto.":"Ratio bancario elevado; puede dificultar el acceso a financiación.";
     $("neededCaption").textContent= (isNew?"Obra nueva":"Segunda mano")+" · Entrada + impuestos + gastos";
     scheduleSave();
   }
