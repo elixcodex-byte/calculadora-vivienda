@@ -74,14 +74,17 @@
     const rate=safe("interest",0,100)/100/12;
     const months=Math.round(safe("years",0,100)*12);
     const monthly = months>0 ? (rate===0 ? loan/months : loan*rate/(1-Math.pow(1+rate,-months))) : 0;
+    const totalPaid = monthly*months;
+    const totalInterest = Math.max(0,totalPaid-loan);
     const income=safe("income");
     const otherDebt=safe("otherDebt");
     const debtPayment=monthly+otherDebt;
     const debtRatio=income>0 ? debtPayment/income*100 : null;
-    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,remaining,monthly,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,propertyType:isNew?"Obra nueva":"Segunda mano"};
+    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,remaining,monthly,totalPaid,totalInterest,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,propertyType:isNew?"Obra nueva":"Segunda mano"};
     $("totalNeeded").textContent=money(total); $("totalNeededSide").textContent=money(total);
     $("loanResult").textContent=money(loan); $("loanPercentNote").textContent=state.ltv+"% del precio de compraventa";
     $("monthlyPayment").textContent=money(monthly);
+    $("totalInterest").textContent=money(totalInterest);
     $("basicCosts").textContent=money(notary+registry+agency);
     $("incomeReadout").textContent=money(income);
     $("balanceLabel").textContent=remaining>=0?"Ahorros restantes":"Dinero que falta";
@@ -95,7 +98,11 @@
     $("rOther").textContent=money(otherCosts); $("rCommission").textContent=money(commission);
     $("rTotal").textContent=money(total); $("rLoan").textContent=money(loan);
     $("rInterest").textContent=pct(safe("interest")); $("rYears").textContent=months+" meses";
-    $("rMonthly").textContent=money(monthly); $("monthlyDebt").textContent=money(debtPayment);
+    $("rMonthly").textContent=money(monthly);
+    $("rTotalPaid").textContent=money(totalPaid);
+    $("rCapital").textContent=money(loan);
+    $("rTotalInterest").textContent=money(totalInterest);
+    $("monthlyDebt").textContent=money(debtPayment);
     $("debtPercent").textContent=debtRatio===null?"—":pct(debtRatio);
     const meter=Math.min(100,Math.max(0,debtRatio||0));
     $("debtMeter").style.width=meter+"%";
@@ -125,14 +132,14 @@
       const del=document.createElement("button");del.type="button";del.textContent="Eliminar";del.addEventListener("click",()=>{const all=getScenarios();all.splice(index,1);localStorage.setItem(SCENARIOS_KEY,JSON.stringify(all));renderScenarios();});
       actions.append(load,del);top.append(title,actions);
       const stats=document.createElement("div");stats.className="scenario-stats";
-      [["Total necesario",money(s.total)],["Cuota mensual",money(s.monthly)],["Financiación",s.ltv+"%"],["Tipo",s.propertyType]].forEach(([label,value])=>{const div=document.createElement("div");div.textContent=label;const b=document.createElement("b");b.textContent=value;div.append(b);stats.append(div);});
+      [["Total necesario",money(s.total)],["Cuota mensual",money(s.monthly)],["Intereses",money(s.totalInterest||0)],["Financiación",s.ltv+"%"],["Tipo",s.propertyType]].forEach(([label,value])=>{const div=document.createElement("div");div.textContent=label;const b=document.createElement("b");b.textContent=value;div.append(b);stats.append(div);});
       item.append(top,stats);list.append(item);
     });
   }
   $("saveScenario").addEventListener("click",()=>{
     if(!lastCalc)return;
     const name=$("scenarioName").value.trim()||("Escenario "+(getScenarios().length+1));
-    const all=getScenarios();all.push({name,state:readState(),total:lastCalc.total,monthly:lastCalc.monthly,ltv:lastCalc.ltv,propertyType:lastCalc.propertyType,createdAt:new Date().toISOString()});
+    const all=getScenarios();all.push({name,state:readState(),total:lastCalc.total,monthly:lastCalc.monthly,totalInterest:lastCalc.totalInterest,totalPaid:lastCalc.totalPaid,ltv:lastCalc.ltv,propertyType:lastCalc.propertyType,createdAt:new Date().toISOString()});
     try{localStorage.setItem(SCENARIOS_KEY,JSON.stringify(all));$("scenarioName").value="";renderScenarios();}
     catch(e){alert("No se ha podido guardar el escenario. Puede que el almacenamiento del navegador esté lleno.");}
   });
