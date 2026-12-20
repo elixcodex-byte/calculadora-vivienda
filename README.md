@@ -19,9 +19,9 @@ Abre `index.html` directamente en un navegador o sirve la carpeta con cualquier 
 ## Publicar con GitHub Pages
 
 1. En GitHub, abre **Settings → Pages**.
-2. En **Build and deployment**, selecciona **Deploy from a branch**.
-3. Selecciona la rama `main` y la carpeta `/(root)`.
-4. Pulsa **Save** y espera a que termine el despliegue.
+2. En **Build and deployment → Source**, selecciona **GitHub Actions**.
+3. Guarda la configuración. El workflow `.github/workflows/pages.yml` comprueba la sintaxis de JavaScript y publica automáticamente el sitio cuando hay cambios en `main`.
+4. Consulta **Actions** para comprobar que el despliegue ha terminado correctamente.
 
 La URL esperada será: https://elixcodex-byte.github.io/calculadora-vivienda/
 
