@@ -3,13 +3,13 @@
   const STORAGE_KEY = "calculadora-vivienda-v1";
   const SCENARIOS_KEY = "calculadora-vivienda-escenarios-v1";
   const defaults = {
-    price:"215000", propertyType:"used", ltv:95, interest:"2,5", years:"30",
+    price:"215000", propertyType:"used", ltv:95, bankMaxLoan:"", interest:"2,5", years:"30",
     income:"2836,18", otherDebt:"0", itp:"5,4", vat:"10", ajd:"1,5",
     notary:"1000", registry:"500", agency:"1000", valuation:"400", otherCosts:"0",
     commissionEnabled:true, commission:"3", commissionVat:"21", savings:"25000",
     familyLoanEnabled:false, familyLoanAmount:"10000", familyLoanYears:"5", familyLoanInterest:"0"
   };
-  const ids = ["price","interest","years","income","otherDebt","itp","vat","ajd","notary","registry","agency","valuation","otherCosts","commission","commissionVat","savings","familyLoanAmount","familyLoanYears","familyLoanInterest"];
+  const ids = ["price","bankMaxLoan","interest","years","income","otherDebt","itp","vat","ajd","notary","registry","agency","valuation","otherCosts","commission","commissionVat","savings","familyLoanAmount","familyLoanYears","familyLoanInterest"];
   const $ = id => document.getElementById(id);
   const number = value => {
     if (value === null || value === undefined || String(value).trim() === "") return 0;
@@ -67,7 +67,9 @@
   function calculate() {
     const price = safe("price");
     const ltv = state.ltv/100;
-    const loan = price*ltv;
+    const percentageLoan = price*ltv;
+    const bankMax = safe("bankMaxLoan");
+    const loan = bankMax>0 ? Math.min(price,percentageLoan,bankMax) : Math.min(price,percentageLoan);
     const down = price-loan;
     const isNew = document.querySelector('input[name="propertyType"]:checked')?.value === "new";
     const taxRate = safe(isNew?"vat":"itp",0,100)/100;
@@ -99,9 +101,9 @@
     const debtPayment=monthly+otherDebt;
     const monthlyCashOutflow=monthly+familyMonthly+otherDebt;
     const debtRatio=income>0 ? debtPayment/income*100 : null;
-    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,familyEnabled,familyAmount,familyMonthly,familyTotalInterest,familyYears,availableFunds,remaining,monthly,totalPaid,totalInterest,housingMonthly,monthlyCashOutflow,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,propertyType:isNew?"Obra nueva":"Segunda mano"};
+    lastCalc={price,loan,down,tax,ajd,notary,registry,agency,valuation,otherCosts,commission,total,savings,familyEnabled,familyAmount,familyMonthly,familyTotalInterest,familyYears,availableFunds,remaining,monthly,totalPaid,totalInterest,housingMonthly,monthlyCashOutflow,interest:safe("interest"),years:safe("years"),income,otherDebt,debtPayment,debtRatio,ltv:state.ltv,bankMaxLoan:bankMax,bankLimitApplied:bankMax>0,propertyType:isNew?"Obra nueva":"Segunda mano"};
     $("totalNeeded").textContent=money(total); $("totalNeededSide").textContent=money(total);
-    $("loanResult").textContent=money(loan); $("loanPercentNote").textContent=state.ltv+"% del precio de compraventa";
+    $("loanResult").textContent=money(loan); $("loanPercentNote").textContent=pct(price>0?loan/price*100:0)+" del precio"+(bankMax>0&&bankMax<percentageLoan?" · limitado por el banco":"");
     $("monthlyPayment").textContent=money(monthly);
     $("totalInterest").textContent=money(totalInterest);
     $("basicCosts").textContent=money(notary+registry+agency);
@@ -111,6 +113,9 @@
     $("balanceIcon").textContent=remaining>=0?"✓":"!";
     $("balanceBox").classList.toggle("negative",remaining<0);
     $("rPrice").textContent=money(price); $("rDown").textContent=money(down);
+    $("rBankMax").textContent=bankMax>0?money(bankMax):"No indicado";
+    $("rBankEntry").textContent=money(down);
+    $("bankLimitNote").textContent=bankMax>0?(bankMax<percentageLoan?"Se aplica el límite bancario indicado; la diferencia hasta el precio la aportas como entrada.":"El límite indicado no reduce el porcentaje de financiación seleccionado."):"Introduce el máximo que te presta el banco para calcular la entrada con ese límite.";
     $("rTax").textContent=money(tax); $("rAjd").textContent=money(ajd);
     $("rNotary").textContent=money(notary); $("rRegistry").textContent=money(registry);
     $("rAgency").textContent=money(agency); $("rValuation").textContent=money(valuation);
